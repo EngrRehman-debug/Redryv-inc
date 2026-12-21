@@ -248,7 +248,7 @@ export default function Home() {
       </main>
 
       <footer className="space-y-[clamp(12px,2.72dvh,28px)] pr-16 font-brand text-base font-medium leading-none tracking-[-.06em] text-[#505f5e] lg:col-[5/span_3] lg:row-start-12 lg:self-end lg:pr-0">
-        <p>Redryv inc. is located and operated out of Austin TX.</p>
+        <p>Redryv inc. is located and operated out of Houston, TX.</p>
         <p>© 2026</p>
       </footer>
 
