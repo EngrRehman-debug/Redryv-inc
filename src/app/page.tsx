@@ -8,7 +8,6 @@
  */
 import { useCallback, useState, type ChangeEvent, type FormEvent, type PointerEvent } from "react";
 import AudiencePanel from "./AudiencePanel";
-import ChatButton from "./ChatButton";
 
 const assetPathPrefix = "/assets";
 const phrases = ["sell property", "manage deals", "handle negotiations", "make bank", "find a buyer"];
@@ -247,12 +246,11 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="space-y-[clamp(12px,2.72dvh,28px)] pr-16 font-brand text-base font-medium leading-none tracking-[-.06em] text-[#505f5e] lg:col-[5/span_3] lg:row-start-12 lg:self-end lg:pr-0">
+      <footer className="space-y-[clamp(12px,2.72dvh,28px)] font-brand text-base font-medium leading-none tracking-[-.06em] text-[#505f5e] lg:col-[5/span_3] lg:row-start-12 lg:self-end">
         <p>Redryv inc. is located and operated out of Houston, TX.</p>
         <p>© 2026</p>
       </footer>
 
-      <ChatButton onRequestAudience={() => setAudienceOpen(true)} />
       <AudiencePanel open={audienceOpen} onClose={closeAudience} />
     </div>
   );
