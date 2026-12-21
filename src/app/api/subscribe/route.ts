@@ -1,0 +1,46 @@
+import { NextResponse } from "next/server";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Saves a waitlist email to Google Sheets through an Apps Script web app.
+ * Set GOOGLE_SHEETS_WEBHOOK_URL (see google-apps-script/Code.gs and README.md).
+ */
+export async function POST(request: Request) {
+  let email = "";
+  try {
+    const body = await request.json();
+    email = String(body?.email ?? "").trim().toLowerCase();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  if (!EMAIL_RE.test(email) || email.length > 254) {
+    return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+  }
+
+  const webhook = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
+  if (!webhook) {
+    console.error("GOOGLE_SHEETS_WEBHOOK_URL is not set");
+    return NextResponse.json({ error: "Not configured" }, { status: 500 });
+  }
+
+  const res = await fetch(webhook, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      email,
+      source: request.headers.get("referer") ?? "",
+      userAgent: request.headers.get("user-agent") ?? "",
+      secret: process.env.GOOGLE_SHEETS_SECRET ?? "",
+    }),
+    redirect: "follow",
+  });
+
+  if (!res.ok) {
+    console.error("Sheets webhook failed", res.status, await res.text());
+    return NextResponse.json({ error: "Could not save" }, { status: 502 });
+  }
+
+  return NextResponse.json({ ok: true });
+}

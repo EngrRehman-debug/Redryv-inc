@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+/* Ported 1:1 from the Figma Make "Redryv with hermes" source (src/index.css). */
+
+@font-face {
+  font-family: 'ABC Areal Superfamily Variable';
+  src: url('/fonts/ABCArealSuperfamilyVariable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABC Areal Superfamily Variable';
+  src: url('/fonts/ABCArealSuperfamilyVariable.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@theme inline {
+  --font-brand: 'ABC Areal Superfamily Variable', Arial, Helvetica, sans-serif;
+  /* Instrument Sans is served by next/font (layout.tsx) instead of Figma's font CDN. */
+  --font-instrument: var(--font-instrument-sans), Arial, sans-serif;
+  --color-glow-yellow: #fbd061;
+}
+
+@keyframes glow-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes glow-breathe {
+  0%, 100% { opacity: .86; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.035); }
+}
+
+@keyframes headline-first {
+  0%, 10%, 100% { opacity: 1; }
+  20%, 90% { opacity: 0; }
+}
+
+@keyframes headline-next {
+  0%, 30%, 100% { opacity: 0; }
+  10%, 20% { opacity: 1; }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
