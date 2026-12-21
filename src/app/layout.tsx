@@ -10,10 +10,33 @@ const instrumentSans = Instrument_Sans({
   display: "swap",
 });
 
+// Absolute base for the share-image URLs. On Vercel the production URL is used automatically;
+// elsewhere set NEXT_PUBLIC_SITE_URL (e.g. https://redryv.com).
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+const title = "Redryv — sell property at the speed of a God.";
+const description = "Join the real-estate intelligence revolution.";
+
+// Icons and share images come from the file conventions in this folder:
+// favicon.ico, icon.svg, apple-icon.png, opengraph-image.png, twitter-image.png.
 export const metadata: Metadata = {
-  title: "Redryv — sell property at the speed of a God.",
-  description: "Join the real-estate intelligence revolution.",
-  icons: { icon: "/favicon.png" },
+  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  title,
+  description,
+  applicationName: "Redryv",
+  openGraph: {
+    type: "website",
+    siteName: "Redryv",
+    title,
+    description,
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export const viewport: Viewport = {
