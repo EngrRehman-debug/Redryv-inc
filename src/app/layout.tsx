@@ -14,7 +14,7 @@ const instrumentSans = Instrument_Sans({
 // elsewhere set NEXT_PUBLIC_SITE_URL (e.g. https://redryv.com).
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
-const title = "Redryv — sell property at the speed of a God.";
+const title = "Arriving swiftly";
 const description = "Join the real-estate intelligence revolution.";
 
 // Icons and share images come from the file conventions in this folder:
