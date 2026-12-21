@@ -3,9 +3,12 @@
 /*
  * Redryv coming-soon page. Ported 1:1 from the Figma Make source "Redryv with hermes"
  * (src/App.tsx): same markup, Tailwind classes, assets, font and animations.
- * Only change: the email form saves to the Google Sheet through /api/subscribe.
+ * Changes: the email form saves to the Google Sheet through /api/subscribe, and the
+ * Explore link opens the "Request an audience" form (AudiencePanel).
  */
-import { useState, type ChangeEvent, type FormEvent, type PointerEvent } from "react";
+import { useCallback, useState, type ChangeEvent, type FormEvent, type PointerEvent } from "react";
+import AudiencePanel from "./AudiencePanel";
+import ChatButton from "./ChatButton";
 
 const assetPathPrefix = "/assets";
 const phrases = ["sell property", "manage deals", "handle negotiations", "make bank", "find a buyer"];
@@ -97,6 +100,8 @@ export default function Home() {
   const [logoFailed, setLogoFailed] = useState(false);
   const [glowHovered, setGlowHovered] = useState(false);
   const [headlinePaused, setHeadlinePaused] = useState(false);
+  const [audienceOpen, setAudienceOpen] = useState(false);
+  const closeAudience = useCallback(() => setAudienceOpen(false), []);
 
   function trackGlowHover(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
@@ -167,7 +172,15 @@ export default function Home() {
             />
           )}
         </div>
-        <a href="#email" className="flex min-h-11 items-center justify-end rounded-sm font-brand text-[21px] font-bold leading-none tracking-[-.06em] text-[#404c4b] hover:underline lg:col-start-9 lg:row-start-1 lg:justify-self-end">
+        <a
+          href="#request-audience"
+          aria-haspopup="dialog"
+          aria-expanded={audienceOpen}
+          onClick={(event) => {
+            event.preventDefault();
+            setAudienceOpen(true);
+          }}
+          className="flex min-h-11 items-center justify-end rounded-sm font-brand text-[21px] font-bold leading-none tracking-[-.06em] text-[#404c4b] hover:underline lg:col-start-9 lg:row-start-1 lg:justify-self-end">
           Explore
         </a>
       </header>
@@ -178,7 +191,7 @@ export default function Home() {
           Join the real-estate intelligence revolution.
         </p>
 
-        <form onSubmit={submitEmail} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:col-[6/span_4] lg:row-start-9 lg:grid-cols-[minmax(0,1fr)_max(120px,calc((100%-72px)/4))] lg:gap-6">
+        <form onSubmit={submitEmail} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:col-[6/span_4] lg:row-start-9 lg:grid-cols-[minmax(0,1fr)_minmax(max(120px,calc((100%-72px)/4)),auto)] lg:gap-6">
           <label htmlFor="email" className="sr-only">Enter your Email</label>
           <input
             id="email"
@@ -199,7 +212,7 @@ export default function Home() {
             type="submit"
             disabled={status === "loading"}
             aria-busy={status === "loading"}
-            className={`relative grid min-h-11 cursor-pointer place-items-center rounded-lg border border-[#eee] bg-[#383e3d] px-3 font-brand text-base font-bold leading-[22px] tracking-[-.43px] whitespace-nowrap hover:text-glow-yellow focus-visible:text-glow-yellow focus-visible:outline-[#383e3d] disabled:cursor-progress ${status === "success" ? "text-glow-yellow" : "text-[#727e7e]"}`}
+            className={`relative grid min-h-11 cursor-pointer place-items-center rounded-lg border border-[#eee] bg-[#383e3d] px-[18.5px] font-brand text-base font-bold leading-[22px] tracking-[-.43px] whitespace-nowrap hover:text-glow-yellow focus-visible:text-glow-yellow focus-visible:outline-[#383e3d] disabled:cursor-progress ${status === "success" ? "text-glow-yellow" : "text-[#727e7e]"}`}
           >
             {/* All three labels share one grid cell, so the button never changes size. */}
             <span className={`col-start-1 row-start-1 transition-opacity duration-200 ${status === "idle" || status === "error" ? "opacity-100" : "invisible opacity-0"}`}>
@@ -207,14 +220,14 @@ export default function Home() {
             </span>
             <span
               aria-hidden="true"
-              className={`col-start-1 row-start-1 flex items-center gap-2 transition-opacity duration-200 ${status === "loading" ? "opacity-100" : "invisible opacity-0"}`}
+              className={`absolute inset-0 flex items-center justify-center gap-2 transition-opacity duration-200 ${status === "loading" ? "opacity-100" : "invisible opacity-0"}`}
             >
               <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
               Stepping in
             </span>
             <span
               aria-hidden="true"
-              className={`col-start-1 row-start-1 flex items-center gap-1.5 transition-opacity duration-200 ${status === "success" ? "opacity-100" : "invisible opacity-0"}`}
+              className={`absolute inset-0 flex items-center justify-center gap-1.5 transition-opacity duration-200 ${status === "success" ? "opacity-100" : "invisible opacity-0"}`}
             >
               <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 8.5l3.2 3.2L13 5" />
@@ -234,10 +247,13 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="space-y-[clamp(12px,2.72dvh,28px)] font-brand text-base font-medium leading-none tracking-[-.06em] text-[#505f5e] lg:col-[5/span_3] lg:row-start-12 lg:self-end">
+      <footer className="space-y-[clamp(12px,2.72dvh,28px)] pr-16 font-brand text-base font-medium leading-none tracking-[-.06em] text-[#505f5e] lg:col-[5/span_3] lg:row-start-12 lg:self-end lg:pr-0">
         <p>Redryv inc. is located and operated out of Austin TX.</p>
         <p>© 2026</p>
       </footer>
+
+      <ChatButton onRequestAudience={() => setAudienceOpen(true)} />
+      <AudiencePanel open={audienceOpen} onClose={closeAudience} />
     </div>
   );
 }
