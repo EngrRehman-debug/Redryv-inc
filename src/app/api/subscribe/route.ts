@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { notifyWaitlist } from "../../email/notify";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Saves a waitlist email to Google Sheets through an Apps Script web app.
+ * Saves a waitlist email to Google Sheets through an Apps Script web app,
+ * then emails it to the team through Resend.
  * Set GOOGLE_SHEETS_WEBHOOK_URL (see google-apps-script/Code.gs and README.md).
  */
 export async function POST(request: Request) {
@@ -44,5 +46,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not save" }, { status: 502 });
   }
 
+  await notifyWaitlist(email);
   return NextResponse.json({ ok: true });
 }

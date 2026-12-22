@@ -3,21 +3,21 @@
  *
  * Two forms post here:
  *   - the landing page email box → "Waitlist" tab
- *   - "Request an audience"      → "Request Access" tab, plus an email to NOTIFY_EMAIL
+ *   - "Request an audience"      → "Request Access" tab
+ *
+ * The notification emails are sent by the website through Resend (src/app/email/notify.ts).
  *
  * Setup:
  * 1. In the Google Sheet: Extensions → Apps Script, paste this file, save.
  * 2. (Optional) Project Settings → Script properties → add SECRET with any random value,
  *    and put the same value in GOOGLE_SHEETS_SECRET.
  * 3. Choose "setup" next to the Run button and run it once. Allow the permissions Google asks for.
- *    It prepares both tabs (older tabs are renamed and keep their rows) and sends a test email.
+ *    It prepares both tabs (older tabs are renamed and keep their rows).
  * 4. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.
  *    After changing this file: Deploy → Manage deployments → Edit → Version: New version,
  *    so the web app URL stays the same.
  * 5. Copy the Web app URL into GOOGLE_SHEETS_WEBHOOK_URL.
  */
-var NOTIFY_EMAIL = 'info@redryv.ai';
-
 var WAITLIST_SHEET = 'Waitlist';
 var OLD_WAITLIST_SHEET = 'Waitlist Emails';
 var WAITLIST_HEADERS = ['Email', 'Timestamp', 'Source', 'User Agent'];
@@ -41,7 +41,6 @@ var ACCESS_HEADERS = [
 function setup() {
   waitlistSheet();
   accessSheet();
-  MailApp.sendEmail(NOTIFY_EMAIL, 'ReDryv form notifications are on', 'New access requests will be sent to this address.');
 }
 
 function doPost(e) {
@@ -86,34 +85,7 @@ function saveAccess(p) {
     p.source || '',
     p.userAgent || '',
   ]);
-
-  // The entry is already saved, so a mail problem must not make the form show an error.
-  try {
-    notify(p, contact);
-  } catch (err) {
-    console.error('Notification email failed: ' + err);
-  }
   return ContentService.createTextOutput('ok');
-}
-
-function notify(p, contact) {
-  var message = {
-    to: NOTIFY_EMAIL,
-    subject: 'New ReDryv access request: ' + String(p.name || contact).replace(/\s+/g, ' '),
-    body: [
-      'Name: ' + (p.name || ''),
-      'Email or phone number: ' + contact,
-      'I am a: ' + (p.role || ''),
-      'Brokerage or company: ' + (p.company || ''),
-      'Biggest struggle right now: ' + (p.struggle || ''),
-      'Software used today: ' + (p.software || ''),
-      'Uses AI in work: ' + (p.ai || ''),
-      '',
-      'All responses: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
-    ].join('\n'),
-  };
-  if (contact.indexOf('@') > 0) message.replyTo = contact;
-  MailApp.sendEmail(message);
 }
 
 function waitlistSheet() {
