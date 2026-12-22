@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { isValidContact } from "./contact";
+import Dropdown from "./Dropdown";
 
 type Status = "idle" | "loading" | "success" | "error";
 type FieldName = "name" | "contact" | "role" | "consent";
@@ -39,32 +40,8 @@ function FieldError({ name, errors }: { name: FieldName; errors: Errors }) {
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-y-2.5">
-      <label htmlFor={`audience-${id}`} className={labelClass}>{label}</label>
+      <label id={`audience-${id}-label`} htmlFor={`audience-${id}`} className={labelClass}>{label}</label>
       {children}
-    </div>
-  );
-}
-
-function Select({ name, options, errors }: { name: "role" | "ai"; options: string[]; errors?: Errors }) {
-  const invalid = name === "role" && !!errors?.role;
-  return (
-    <div className="relative">
-      <select
-        id={`audience-${name}`}
-        name={name}
-        defaultValue=""
-        aria-required={name === "role" || undefined}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? "audience-role-error" : undefined}
-        className={`${lineClass} cursor-pointer appearance-none pr-10 has-[option[value='']:checked]:text-[#5f6a69]`}
-        style={inputStyle}
-      >
-        <option value="">Select one</option>
-        {options.map((option) => <option key={option} value={option}>{option}</option>)}
-      </select>
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#404c4b]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 6l5 5 5-5" />
-      </svg>
     </div>
   );
 }
@@ -80,6 +57,7 @@ export default function AudiencePanel({
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Errors>({});
+  const [formKey, setFormKey] = useState(0); // a new key empties the dropdowns after a submit
   const firstField = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -135,13 +113,13 @@ export default function AudiencePanel({
       if (!res.ok) throw new Error(String(res.status));
       setStatus("success");
       formRef.current?.reset();
+      setFormKey((key) => key + 1);
     } catch {
       setStatus("error");
     }
   }
 
-  function edit(event: FormEvent<HTMLFormElement>) {
-    const { name } = event.target as HTMLInputElement;
+  function edited(name: string) {
     if (name in errors) setErrors((current) => ({ ...current, [name]: undefined }));
     if (status === "success" || status === "error") setStatus("idle");
   }
@@ -179,7 +157,7 @@ export default function AudiencePanel({
         <form
           ref={formRef}
           onSubmit={submit}
-          onChange={edit}
+          onChange={(event) => edited((event.target as unknown as HTMLInputElement).name)}
           noValidate
           className="flex min-h-full shrink-0 flex-col px-6 pt-16 pb-[calc(40px+env(safe-area-inset-bottom)+var(--keyboard,0px))] lg:px-[45px] lg:pt-[clamp(32px,6dvh,66px)]"
         >
@@ -193,7 +171,7 @@ export default function AudiencePanel({
               <FieldError name="contact" errors={errors} />
             </Field>
             <Field id="role" label="I am a...*">
-              <Select name="role" options={["Broker", "Agent", "Investor", "Other"]} errors={errors} />
+              <Dropdown key={`role-${formKey}`} id="audience-role" name="role" required options={["Broker", "Agent", "Investor", "Other"]} errorId={errors.role ? "audience-role-error" : undefined} className={lineClass} onChange={edited} />
               <FieldError name="role" errors={errors} />
             </Field>
             <Field id="company" label="Brokerage or company">
@@ -206,7 +184,7 @@ export default function AudiencePanel({
               <input id="audience-software" name="software" maxLength={500} placeholder="Example: CRM, MLS, spreadsheets" className={lineClass} style={inputStyle} />
             </Field>
             <Field id="ai" label="Do you use AI in your work?">
-              <Select name="ai" options={["Daily", "Sometimes", "Not yet"]} />
+              <Dropdown key={`ai-${formKey}`} id="audience-ai" name="ai" options={["Daily", "Sometimes", "Not yet"]} className={lineClass} onChange={edited} />
             </Field>
 
             {/* Spam trap: people never see this field, so only bots fill it in. */}
