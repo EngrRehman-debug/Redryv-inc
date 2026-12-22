@@ -35,14 +35,15 @@
   50% { opacity: 1; transform: scaleY(1.035); }
 }
 
+/* 13 phrases in 13s: 3.846% is half a second (fade in, hold, fade out). */
 @keyframes headline-first {
-  0%, 10%, 100% { opacity: 1; }
-  20%, 90% { opacity: 0; }
+  0%, 3.846%, 100% { opacity: 1; }
+  7.692%, 96.154% { opacity: 0; }
 }
 
 @keyframes headline-next {
-  0%, 30%, 100% { opacity: 0; }
-  10%, 20% { opacity: 1; }
+  0%, 11.538%, 100% { opacity: 0; }
+  3.846%, 7.692% { opacity: 1; }
 }
 
 @layer base {

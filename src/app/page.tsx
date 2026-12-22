@@ -11,7 +11,23 @@ import AudiencePanel from "./AudiencePanel";
 import PrivacyNotice from "./PrivacyNotice";
 
 const assetPathPrefix = "/assets";
-const phrases = ["sell property", "manage deals", "handle negotiations", "make bank", "find a buyer"];
+// Each phrase gets one second. If the number of phrases changes, update the 13s below and
+// the headline keyframes in globals.css.
+const phrases = [
+  "sell property",
+  "manage deals",
+  "handle negotiations",
+  "make bank",
+  "find a buyer",
+  "execute",
+  "close deals",
+  "follow up",
+  "identify opportunities",
+  "grow your business",
+  "manage transactions",
+  "create opportunities",
+  "manage clients",
+];
 const hermesAccents = [
   { file: "00db70847a45f155.svg", x: 557.2365, y: 202.5435, width: 91.863, height: 139.842, rotation: -75 },
   { file: "8dd0f0de3d6aab1d.svg", x: 889.2425, y: 210.539, width: 91.863, height: 139.842, rotation: -42.56 },
@@ -69,8 +85,8 @@ function Headline({ paused, onToggle }: { paused: boolean; onToggle: () => void 
                 key={phrase}
                 className={`col-start-1 row-start-1 ${
                   index === 0
-                    ? paused ? "" : "motion-safe:animate-[headline-first_5s_cubic-bezier(.7,-.4,.4,1.4)_infinite_both]"
-                    : paused ? "opacity-0" : "opacity-0 motion-safe:animate-[headline-next_5s_cubic-bezier(.7,-.4,.4,1.4)_infinite_both]"
+                    ? paused ? "" : "motion-safe:animate-[headline-first_13s_cubic-bezier(.7,-.4,.4,1.4)_infinite_both]"
+                    : paused ? "opacity-0" : "opacity-0 motion-safe:animate-[headline-next_13s_cubic-bezier(.7,-.4,.4,1.4)_infinite_both]"
                 }`}
                 style={index ? { animationDelay: `${index - 0.5}s` } : undefined}
               >
