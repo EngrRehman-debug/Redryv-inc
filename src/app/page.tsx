@@ -4,10 +4,11 @@
  * Redryv coming-soon page. Ported 1:1 from the Figma Make source "Redryv with hermes"
  * (src/App.tsx): same markup, Tailwind classes, assets, font and animations.
  * Changes: the email form saves to the Google Sheet through /api/subscribe, and the
- * Explore link opens the "Request an audience" form (AudiencePanel).
+ * Request access link opens the "Request an audience" form (AudiencePanel).
  */
 import { useCallback, useState, type ChangeEvent, type FormEvent, type PointerEvent } from "react";
 import AudiencePanel from "./AudiencePanel";
+import PrivacyNotice from "./PrivacyNotice";
 
 const assetPathPrefix = "/assets";
 const phrases = ["sell property", "manage deals", "handle negotiations", "make bank", "find a buyer"];
@@ -29,7 +30,7 @@ function BackgroundArtwork() {
   return (
     <svg
       viewBox="0 0 1266 1800"
-      className="absolute bottom-0 left-[-26vw] h-auto w-[min(115vw,82dvh)] translate-y-[24%] opacity-20 lg:[--hermes-width:min(83.73vw,122.675dvh)] lg:top-[calc(var(--hermes-width)*-.05687)] lg:bottom-auto lg:left-[calc(var(--hermes-width)*-.27212)] lg:w-(--hermes-width) lg:translate-y-0 lg:opacity-60"
+      className="absolute bottom-0 left-[-26vw] h-auto w-[min(115vw,82dvh)] translate-y-[52%] opacity-[.14] lg:[--hermes-width:min(83.73vw,122.675dvh)] lg:top-[calc(var(--hermes-width)*-.05687)] lg:bottom-auto lg:left-[calc(var(--hermes-width)*-.27212)] lg:w-(--hermes-width) lg:translate-y-0 lg:opacity-60"
       focusable="false"
     >
       <image
@@ -100,7 +101,10 @@ export default function Home() {
   const [glowHovered, setGlowHovered] = useState(false);
   const [headlinePaused, setHeadlinePaused] = useState(false);
   const [audienceOpen, setAudienceOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const closeAudience = useCallback(() => setAudienceOpen(false), []);
+  const openPrivacy = useCallback(() => setPrivacyOpen(true), []);
+  const closePrivacy = useCallback(() => setPrivacyOpen(false), []);
 
   function trackGlowHover(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
@@ -179,8 +183,8 @@ export default function Home() {
             event.preventDefault();
             setAudienceOpen(true);
           }}
-          className="flex min-h-11 items-center justify-end rounded-sm font-brand text-[21px] font-bold leading-none tracking-[-.06em] text-[#404c4b] hover:underline lg:col-start-9 lg:row-start-1 lg:justify-self-end">
-          Explore
+          className="flex min-h-11 items-center justify-end rounded-sm font-brand text-[21px] font-bold leading-none tracking-[-.06em] whitespace-nowrap text-[#404c4b] hover:underline lg:col-start-9 lg:row-start-1 lg:justify-self-end">
+          Request access
         </a>
       </header>
 
@@ -191,19 +195,19 @@ export default function Home() {
         </p>
 
         <form onSubmit={submitEmail} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:col-[6/span_4] lg:row-start-9 lg:grid-cols-[minmax(0,1fr)_minmax(max(120px,calc((100%-72px)/4)),auto)] lg:gap-6">
-          <label htmlFor="email" className="sr-only">Enter your Email</label>
+          <label htmlFor="email" className="sr-only">Enter your email</label>
           <input
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             required
-            placeholder="Enter your Email"
+            placeholder="Enter your email"
             value={email}
             onChange={editEmail}
             onPointerDown={() => setEmailPointerFocus(true)}
             onBlur={() => setEmailPointerFocus(false)}
-            className={`min-h-11 min-w-0 rounded-lg border border-[#d9d9d9] bg-[#f8f6ef] px-6 font-instrument text-base leading-[22px] tracking-[-.43px] text-[#303938] placeholder:text-[#969f9e] ${emailPointerFocus ? "focus:outline-hidden" : "focus-visible:outline-[#505f5e]"}`}
+            className={`min-h-11 min-w-0 rounded-lg border border-[#8a9493] bg-[#f8f6ef] px-6 font-instrument text-base leading-[22px] tracking-[-.43px] text-[#303938] placeholder:text-[#5f6a69] ${emailPointerFocus ? "focus:outline-hidden" : "focus-visible:outline-[#505f5e]"}`}
             style={{ fontVariationSettings: '"wdth" 100' }}
           />
           <button
@@ -211,7 +215,7 @@ export default function Home() {
             type="submit"
             disabled={status === "loading"}
             aria-busy={status === "loading"}
-            className={`relative grid min-h-11 cursor-pointer place-items-center rounded-lg border border-[#eee] bg-[#383e3d] px-[18.5px] font-brand text-base font-bold leading-[22px] tracking-[-.43px] whitespace-nowrap hover:text-glow-yellow focus-visible:text-glow-yellow focus-visible:outline-[#383e3d] disabled:cursor-progress ${status === "success" ? "text-glow-yellow" : "text-[#727e7e]"}`}
+            className={`relative grid min-h-11 cursor-pointer place-items-center rounded-lg border border-[#eee] bg-[#383e3d] px-[18.5px] font-brand text-base font-bold leading-[22px] tracking-[-.43px] whitespace-nowrap hover:text-glow-yellow focus-visible:text-glow-yellow focus-visible:outline-[#383e3d] disabled:cursor-progress ${status === "success" ? "text-glow-yellow" : "text-[#f8f6ef]"}`}
           >
             {/* All three labels share one grid cell, so the button never changes size. */}
             <span className={`col-start-1 row-start-1 transition-opacity duration-200 ${status === "idle" || status === "error" ? "opacity-100" : "invisible opacity-0"}`}>
@@ -236,8 +240,19 @@ export default function Home() {
             <span className="sr-only">{status === "loading" ? "Sending" : ""}</span>
           </button>
         </form>
-        <div className="font-brand lg:col-[6/span_3] lg:row-start-10">
-          <p className="text-sm font-medium leading-snug tracking-[-.035em] text-[#505f5e] lg:text-xs lg:leading-tight lg:tracking-[-.06em]">
+        <div className="font-brand lg:col-[6/span_4] lg:row-start-10">
+          <p className="mb-3 text-sm font-medium leading-snug tracking-[-.035em] text-[#303938] lg:mb-1 lg:[@media(min-height:700px)]:mb-2 lg:text-xs lg:leading-tight lg:tracking-[-.06em]">
+            By entering your email, you agree ReDryv LLC may contact you about ReDryv.{" "}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={openPrivacy}
+              className="relative cursor-pointer rounded-sm font-bold whitespace-nowrap underline underline-offset-2 before:absolute before:-inset-x-2 before:-inset-y-3 lg:before:-inset-y-1"
+            >
+              Privacy notice
+            </button>
+          </p>
+          <p className="text-sm font-medium leading-snug tracking-[-.035em] text-[#303938] lg:[@media(min-height:700px)]:max-w-[calc((100%-72px)*.75+48px)] lg:text-xs lg:leading-tight lg:tracking-[-.06em]">
             Deals at the speed of a Greek god. Results may vary. Divinity not included. We are not responsible for sudden commission spikes, explosive business growth, or clients who start calling you Zeus.
           </p>
           <p role="status" className="text-sm text-[#303938] [&:not(:empty)]:mt-1">
@@ -247,11 +262,22 @@ export default function Home() {
       </main>
 
       <footer className="space-y-[clamp(12px,2.72dvh,28px)] font-brand text-base font-medium leading-none tracking-[-.06em] text-[#505f5e] lg:col-[5/span_3] lg:row-start-12 lg:self-end">
-        <p>Redryv inc. is located and operated out of Houston, TX.</p>
-        <p>© 2026</p>
+        <p className="lg:whitespace-nowrap">ReDryv LLC is located and operated out of Houston, TX.</p>
+        <p>
+          © 2026
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={openPrivacy}
+            className="relative ml-4 cursor-pointer rounded-sm underline-offset-2 before:absolute before:-inset-x-3 before:-inset-y-3.5 hover:underline"
+          >
+            Privacy
+          </button>
+        </p>
       </footer>
 
-      <AudiencePanel open={audienceOpen} onClose={closeAudience} />
+      <AudiencePanel open={audienceOpen} onClose={closeAudience} onOpenPrivacy={openPrivacy} />
+      <PrivacyNotice open={privacyOpen} overPanel={audienceOpen} onClose={closePrivacy} />
     </div>
   );
 }

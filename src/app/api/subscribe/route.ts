@@ -37,8 +37,10 @@ export async function POST(request: Request) {
     redirect: "follow",
   });
 
-  if (!res.ok) {
-    console.error("Sheets webhook failed", res.status, await res.text());
+  // Apps Script answers 200 even when it refuses an entry, so check the reply text too.
+  const text = await res.text();
+  if (!res.ok || text.trim() !== "ok") {
+    console.error("Sheets webhook failed", res.status, text.slice(0, 200));
     return NextResponse.json({ error: "Could not save" }, { status: 502 });
   }
 
